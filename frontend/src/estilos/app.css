@@ -1,0 +1,588 @@
+/* ==========================================================================
+   AgendaFácil - estilos da aplicação (Etapa 08)
+
+   Como este arquivo está organizado (use Ctrl+F no título da seção):
+     1. Variáveis (cores e medidas)   8. Painel do dia
+     2. Base da página                9. Detalhes da tarefa
+     3. Cabeçalho e rodapé           10. Tela de anotações
+     4. Botões                       11. Janela de confirmação
+     5. Carregando, erros e avisos   12. Celular e tablet (responsivo)
+     6. Cartões e formulários        13. Acessibilidade (menos movimento)
+     7. Calendário
+
+   Dica: se quiser mudar a cor do site, comece pela seção 1.
+   ========================================================================== */
+
+
+/* ==========================================================================
+   1. VARIÁVEIS
+   Aqui ficam as cores e medidas usadas no site inteiro. Em vez de repetir
+   "#315efb" em cinquenta lugares, usamos var(--azul). Mudou aqui, mudou em
+   todo lugar.
+   ========================================================================== */
+:root {
+    /* Cor principal da marca (botões, links, dia selecionado) */
+    --azul: #315efb;
+    --azul-escuro: #244bd0;   /* usado quando o mouse passa por cima do botão azul */
+    --azul-claro: #eaf0ff;    /* fundo suave para itens ativos */
+
+    /* Cores de fundo e texto */
+    --fundo: #f4f6f8;         /* cinza claro por trás de tudo */
+    --superficie: #ffffff;    /* branco dos cartões */
+    --texto: #1f2430;         /* cor principal dos textos */
+    --suave: #5d6675;         /* textos secundários (datas, dicas) */
+    --borda: #dfe3e8;         /* linhas finas que separam as coisas */
+
+    /* Uma cor para cada categoria de tarefa */
+    --estudos: #315efb;
+    --trabalho: #8b5cf6;
+    --pessoal: #10a77a;
+
+    /* Tons amarelados usados só nas anotações, para diferenciar das tarefas */
+    --nota: #b45309;
+    --nota-fundo: #fff7e8;
+
+    /* Cores de aviso */
+    --perigo: #c62828;        /* excluir / erro */
+    --sucesso: #16845c;       /* concluir / deu certo */
+
+    /* Arredondamento padrão dos cantos dos cartões */
+    --raio: 8px;
+
+    /* Fonte: usa a que já vem no computador de quem acessa (rápido e sem internet) */
+    --fonte: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+}
+
+
+/* ==========================================================================
+   2. BASE DA PÁGINA
+   Regras gerais que valem para todas as telas.
+   ========================================================================== */
+
+/* Faz width e padding somarem dentro da caixa. Evita elementos "estourando" para fora. */
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;                       /* tira a margem padrão do navegador */
+    background: var(--fundo);
+    color: var(--texto);
+    font-family: var(--fonte);
+    line-height: 1.5;                /* espaço entre linhas: deixa a leitura mais confortável */
+}
+
+/* Zera margens que o navegador coloca sozinho; o espaçamento é controlado por nós */
+h1, h2, h3 { line-height: 1.25; margin: 0; }
+p { margin: 0; }
+ul { margin: 0; padding: 0; list-style: none; }   /* listas sem bolinhas */
+a { color: var(--azul); }
+
+/* Contorno azul que aparece ao navegar pelo teclado (tecla Tab).
+   Importante para quem não usa mouse, por isso não removemos. */
+:focus-visible { outline: 3px solid #9db5ff; outline-offset: 2px; }
+
+/* Esconde o texto da tela, mas deixa leitores de tela lerem.
+   Usado em botões que só têm ícone (ex.: seta do calendário). */
+.so-leitor {
+    position: absolute; width: 1px; height: 1px; overflow: hidden;
+    clip: rect(0 0 0 0); white-space: nowrap;
+}
+
+/* Texto pequeno e cinza: datas de criação, dicas, etc. */
+.meta { color: var(--suave); font-size: 13px; }
+
+/* Ícones SVG nunca encolhem quando o espaço aperta */
+.icone { flex: none; }
+
+
+/* ==========================================================================
+   3. CABEÇALHO E RODAPÉ
+   ========================================================================== */
+
+/* Faixa branca do topo, com o nome do site à esquerda e o menu à direita.
+   O padding lateral usa max() para o cabeçalho ficar alinhado com o conteúdo
+   mesmo em telas muito largas (o conteúdo para em 1120px). */
+.cabecalho {
+    background: var(--superficie);
+    border-bottom: 1px solid var(--borda);
+    padding: 16px max(6%, calc((100% - 1120px) / 2));
+    display: flex; justify-content: space-between; align-items: center; gap: 16px;
+}
+
+/* Nome "AgendaFácil" (também é link para a tela inicial) */
+.marca { color: var(--azul); font-size: 24px; font-weight: 700; text-decoration: none; }
+
+/* Menu: Calendário | Anotações | + Nova tarefa */
+.cabecalho nav { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.cabecalho nav a {
+    color: #444; text-decoration: none; padding: 8px 12px; border-radius: 6px;
+}
+.cabecalho nav a:hover { color: var(--azul); background: var(--azul-claro); }
+
+/* Link da tela em que você está agora (o React marca com aria-current="page") */
+.cabecalho nav a[aria-current="page"] { color: var(--azul); font-weight: 600; background: var(--azul-claro); }
+
+/* "+ Nova tarefa" ganha destaque de botão azul */
+.cabecalho nav a.nav-destaque { background: var(--azul); color: #fff; margin-left: 8px; }
+.cabecalho nav a.nav-destaque:hover { background: var(--azul-escuro); }
+
+/* Rodapé simples, centralizado */
+.rodape {
+    background: var(--superficie); border-top: 1px solid var(--borda);
+    text-align: center; padding: 20px; color: var(--suave);
+}
+
+/* Área principal onde cada tela aparece. Fica centralizada, com largura máxima
+   para não esticar demais em monitores grandes. min-height evita o rodapé
+   "subir" quando a tela tem pouco conteúdo. */
+.conteudo {
+    width: 88%; max-width: 1120px; margin: 36px auto; min-height: 560px;
+}
+
+/* Título + frase de apresentação no começo de cada tela */
+.intro { margin-bottom: 22px; }
+.intro h1 { font-size: 28px; margin-bottom: 4px; }
+.intro p { color: var(--suave); }
+
+
+/* ==========================================================================
+   4. BOTÕES
+   Todos os botões do site usam a classe .botao + uma variante
+   (.botao-primario, .botao-neutro...). Isso vem do componente Botao.jsx.
+   ========================================================================== */
+
+/* Visual comum a todos: ícone e texto lado a lado, cantos arredondados */
+.botao {
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    border: 1px solid transparent; border-radius: 6px;
+    padding: 9px 14px; font: inherit; font-size: 14px; line-height: 1.2;
+    text-decoration: none; cursor: pointer; white-space: nowrap;
+    transition: background-color .15s, border-color .15s;   /* troca de cor suave no hover */
+}
+
+/* Botão desativado (ex.: enquanto salva) fica apagado e não clicável */
+.botao:disabled { opacity: .6; cursor: not-allowed; }
+
+/* Azul: ação principal (Salvar, Cadastrar, + Tarefa) */
+.botao-primario { background: var(--azul); color: #fff; }
+.botao-primario:hover:not(:disabled) { background: var(--azul-escuro); }
+
+/* Branco com borda: ações secundárias (Cancelar, Voltar, setas) */
+.botao-neutro { background: #fff; color: var(--texto); border-color: #c9ced6; }
+.botao-neutro:hover:not(:disabled) { background: #f1f3f6; }
+
+/* Verde: concluir tarefa */
+.botao-sucesso { background: var(--sucesso); color: #fff; }
+.botao-sucesso:hover:not(:disabled) { background: #11694a; }
+
+/* Vermelho: excluir */
+.botao-perigo { background: var(--perigo); color: #fff; }
+.botao-perigo:hover:not(:disabled) { background: #a51f1f; }
+
+/* Botões só com ícone (lápis e lixeira das anotações): sem fundo até passar o mouse */
+.botao-fantasma, .botao-fantasma-perigo {
+    background: transparent; padding: 7px; color: var(--suave);
+}
+.botao-fantasma:hover:not(:disabled) { background: #eef0f3; color: var(--texto); }
+.botao-fantasma-perigo:hover:not(:disabled) { background: #fdeaea; color: var(--perigo); }
+
+/* Grupo de botões alinhado à direita (fim de formulários e janelas) */
+.botoes { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; margin-top: 22px; }
+
+/* Rodinha que gira. Aparece dentro do botão enquanto salva e na tela de carregamento. */
+.giro {
+    width: 14px; height: 14px; border-radius: 50%;
+    border: 2px solid currentColor; border-right-color: transparent;   /* círculo "aberto" */
+    animation: girar .7s linear infinite; display: inline-block;
+}
+.giro-grande { width: 22px; height: 22px; color: var(--azul); }
+@keyframes girar { to { transform: rotate(360deg); } }
+
+
+/* ==========================================================================
+   5. CARREGANDO, ERROS, TELA VAZIA E AVISOS
+   O que o usuário vê enquanto espera a API ou quando algo dá errado.
+   ========================================================================== */
+
+/* "Carregando..." com a rodinha, centralizado */
+.carregando {
+    display: flex; align-items: center; justify-content: center; gap: 12px;
+    padding: 60px 20px; color: var(--suave);
+}
+
+/* Caixa de mensagem fixa na tela (ex.: "Erro ao carregar tarefas" + botão de tentar de novo) */
+.alerta {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    padding: 14px 16px; border-radius: var(--raio); margin: 14px 0;
+    border: 1px solid; font-size: 14px;
+}
+.alerta-erro    { background: #fdeeee; border-color: #f2b8b8; color: #8f1d1d; }   /* vermelho claro */
+.alerta-sucesso { background: #e9f7f1; border-color: #a8dcc7; color: #0f5e41; }   /* verde claro */
+.alerta-info    { background: var(--azul-claro); border-color: #bccdff; color: #1f3fa8; }
+
+/* Mensagem de lista vazia ("Nenhuma tarefa neste dia.") */
+.estado-vazio { padding: 14px 4px; color: var(--suave); font-size: 14px; }
+.estado-vazio-titulo { color: var(--texto); }
+/* Só deixa em negrito quando há uma segunda linha explicando abaixo */
+.estado-vazio-titulo:not(:last-child) { font-weight: 600; }
+
+/* Avisos rápidos (toasts): ficam no canto inferior direito, por cima de tudo,
+   e somem sozinhos depois de alguns segundos. */
+.avisos {
+    position: fixed; right: 20px; bottom: 20px; z-index: 50;
+    display: flex; flex-direction: column; gap: 10px; max-width: min(380px, calc(100vw - 40px));
+}
+.aviso {
+    display: flex; align-items: flex-start; gap: 12px; justify-content: space-between;
+    padding: 12px 14px; border-radius: var(--raio); color: #fff; font-size: 14px;
+    box-shadow: 0 6px 20px rgba(20, 30, 60, .22);
+    animation: entrar .2s ease-out;   /* sobe um pouquinho ao aparecer */
+}
+.aviso-sucesso { background: var(--sucesso); }
+.aviso-erro    { background: var(--perigo); }
+/* O "x" para fechar o aviso */
+.aviso button {
+    background: transparent; border: 0; color: inherit; cursor: pointer; padding: 2px; line-height: 0; opacity: .85;
+}
+@keyframes entrar { from { transform: translateY(8px); opacity: 0; } }
+
+
+/* ==========================================================================
+   6. CARTÕES E FORMULÁRIOS
+   ========================================================================== */
+
+/* Caixa branca com borda: a "moldura" de formulários e detalhes */
+.cartao {
+    background: var(--superficie); border: 1px solid var(--borda);
+    border-radius: var(--raio); padding: 24px;
+}
+
+/* Formulário e detalhes não precisam ocupar a largura toda: ficam centralizados e mais estreitos */
+.formulario, .detalhes { max-width: 720px; margin: 0 auto; }
+
+/* Cada campo do formulário: rótulo em cima, caixa de digitação embaixo */
+.campo { margin-top: 16px; }
+.campo label { display: block; font-weight: 600; margin-bottom: 5px; font-size: 14px; }
+
+/* Aparência única para todas as caixas de digitação, listas e áreas de texto */
+input, textarea, select {
+    width: 100%; padding: 10px; font: inherit; color: inherit;
+    background: #fff; border: 1px solid #c4cad3; border-radius: 6px;
+}
+textarea { resize: vertical; min-height: 90px; }   /* o usuário só estica para baixo/cima */
+input:focus, textarea:focus, select:focus { border-color: var(--azul); }
+
+/* Campo com erro: borda vermelha e mensagem embaixo */
+.campo-erro input, .campo-erro textarea, .campo-erro select { border-color: var(--perigo); }
+.campo-msg-erro { display: block; color: var(--perigo); margin-top: 4px; font-size: 13px; }
+.campo-ajuda    { display: block; color: var(--suave); margin-top: 4px; font-size: 12px; }   /* ex.: "0/500 caracteres" */
+
+/* Dois campos lado a lado (Data + Horário). No celular vira um embaixo do outro. */
+.campos-linha { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+/* Selos: etiquetinhas arredondadas, como "Estudos" ou "Hoje" */
+.selo {
+    display: inline-block; padding: 3px 9px; border-radius: 999px;
+    font-size: 12px; font-weight: 600; color: #fff; background: var(--azul);
+}
+.selo.cat-estudos  { background: var(--estudos); }
+.selo.cat-trabalho { background: var(--trabalho); }
+.selo.cat-pessoal  { background: var(--pessoal); }
+.selo-neutro    { background: #e8ebf0; color: #3d4654; }   /* "Hoje", "Amanhã" */
+.selo-concluida { background: var(--sucesso); }
+
+/* Bolinha colorida da categoria (nos botões de filtro) */
+.ponto { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.ponto.cat-estudos  { background: var(--estudos); }
+.ponto.cat-trabalho { background: var(--trabalho); }
+.ponto.cat-pessoal  { background: var(--pessoal); }
+
+
+/* ==========================================================================
+   7. CALENDÁRIO
+   ========================================================================== */
+
+/* Fila de botões "Todas / Estudos / Trabalho / Pessoal" acima do calendário */
+.filtros { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+.filtro {
+    display: inline-flex; align-items: center; gap: 7px;
+    background: #fff; border: 1px solid #c9ced6; border-radius: 999px;
+    padding: 6px 14px; font: inherit; font-size: 14px; cursor: pointer;
+}
+.filtro:hover { background: #f1f3f6; }
+.filtro-ativo { background: var(--azul-claro); border-color: var(--azul); color: var(--azul-escuro); font-weight: 600; }
+
+/* Duas colunas: calendário (flexível) à esquerda e painel do dia (320px) à direita.
+   minmax(0, 1fr) impede que o calendário force a página a crescer para os lados. */
+.layout-calendario { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 20px; align-items: start; }
+
+/* Moldura do calendário */
+.calendario { background: #fff; border: 1px solid var(--borda); border-radius: var(--raio); overflow: hidden; }
+
+/* Barra de cima: setas, nome do mês e botão "Hoje" */
+.calendario-topo {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 14px 16px; border-bottom: 1px solid var(--borda);
+}
+.calendario-navegacao { display: flex; align-items: center; gap: 10px; }
+.calendario-navegacao h2 { font-size: 20px; min-width: 170px; text-align: center; }   /* largura fixa: o título não "pula" ao trocar de mês */
+.calendario-navegacao .botao { padding: 7px 9px; }
+
+/* Grade com 7 colunas iguais, uma para cada dia da semana */
+.dias { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+
+/* Linha "Dom Seg Ter..." */
+.dia-semana {
+    text-align: center; padding: 10px 4px; background: #f8f9fa; color: var(--suave);
+    font-size: 13px; font-weight: 700; border-bottom: 1px solid var(--borda);
+}
+
+/* Cada quadradinho (dia) do calendário */
+.dia {
+    min-height: 104px; padding: 6px; border-top: 1px solid var(--borda); border-right: 1px solid var(--borda);
+    cursor: pointer; display: flex; flex-direction: column; gap: 4px; min-width: 0;
+}
+.dia:nth-child(7n) { border-right: 0; }          /* o último de cada semana não precisa de borda à direita */
+.dia-vazio { background: #fafbfc; cursor: default; }   /* espaços antes do dia 1 e depois do último dia */
+.dia:not(.dia-vazio):hover { background: #f7f9ff; }
+
+/* Dia que o usuário clicou: fundo azul claro e contorno azul.
+   O !important garante que ele vença o fundo do :hover acima. */
+.dia-selecionado { background: var(--azul-claro) !important; box-shadow: inset 0 0 0 2px var(--azul); }
+
+/* Linha de cima do dia: número à esquerda e selo de anotações à direita */
+.dia-topo { display: flex; justify-content: space-between; align-items: center; width: 100%; }
+.dia-numero {
+    border: 0; background: transparent; font: inherit; font-weight: 700; font-size: 14px;
+    min-width: 28px; height: 28px; border-radius: 50%; cursor: pointer; color: var(--texto);
+}
+/* Dia de hoje: número dentro de uma bolinha azul */
+.dia-hoje .dia-numero { background: var(--azul); color: #fff; }
+
+/* Selinho amarelo com o ícone de nota e a quantidade de anotações do dia */
+.dia-notas {
+    display: inline-flex; align-items: center; gap: 3px; font-size: 12px; font-weight: 700;
+    color: var(--nota); background: var(--nota-fundo); border-radius: 999px; padding: 1px 6px;
+}
+
+/* Cada tarefa aparece como uma faixa colorida dentro do dia.
+   Texto muito grande é cortado com "..." para não quebrar o layout. */
+.chip {
+    display: block; color: #fff; text-decoration: none; padding: 3px 6px; border-radius: 4px;
+    font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.chip:hover { filter: brightness(.92); }        /* escurece um pouquinho ao passar o mouse */
+.chip.cat-estudos  { background: var(--estudos); }
+.chip.cat-trabalho { background: var(--trabalho); }
+.chip.cat-pessoal  { background: var(--pessoal); }
+.chip-concluida { opacity: .6; text-decoration: line-through; }   /* tarefa feita: riscada e clara */
+
+/* "+2" quando o dia tem mais tarefas do que cabem na célula */
+.dia-mais { font-size: 12px; color: var(--suave); padding-left: 4px; }
+
+
+/* ==========================================================================
+   8. PAINEL DO DIA
+   A caixa à direita do calendário com o resumo do dia clicado.
+   ========================================================================== */
+
+/* position: sticky faz o painel acompanhar a rolagem em telas grandes */
+.painel-dia {
+    background: #fff; border: 1px solid var(--borda); border-radius: var(--raio);
+    padding: 20px; position: sticky; top: 16px;
+}
+.painel-dia header { display: flex; align-items: flex-start; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+.painel-dia h2 { font-size: 17px; }
+.painel-dia h3 { font-size: 14px; margin: 16px 0 6px; color: var(--suave); }   /* "Tarefas" e "Anotações" */
+
+/* Linha de cada tarefa: caixinha de marcar + título/horário + selo da categoria */
+.lista-tarefas li {
+    display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid #eef0f3;
+}
+.lista-tarefas input[type="checkbox"] { width: 18px; height: 18px; padding: 0; flex: none; accent-color: var(--sucesso); }
+.lista-tarefas-texto { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.lista-tarefas-texto a { color: var(--texto); font-weight: 600; text-decoration: none; overflow-wrap: anywhere; }
+.lista-tarefas-texto a:hover { color: var(--azul); text-decoration: underline; }
+/* Tarefa concluída: título riscado e cinza */
+.lista-tarefas .concluida .lista-tarefas-texto a { text-decoration: line-through; color: var(--suave); }
+
+/* Prévia das anotações do dia: caixinha amarela com no máximo 3 linhas de texto */
+.lista-notas-resumo li { padding: 8px 10px; background: var(--nota-fundo); border-radius: 6px; margin-bottom: 6px; }
+.lista-notas-resumo a { color: var(--nota); font-weight: 600; text-decoration: none; }
+.lista-notas-resumo a:hover { text-decoration: underline; }
+.lista-notas-resumo p {
+    font-size: 13px; color: #6b4a1f; margin-top: 2px; white-space: pre-line;   /* pre-line mantém as quebras de linha */
+    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;   /* corta na 3ª linha com "..." */
+}
+
+/* Botões "+ Tarefa" e "Anotação" no fim do painel, alinhados à esquerda */
+.botoes-painel { justify-content: flex-start; margin-top: 18px; }
+
+
+/* ==========================================================================
+   9. DETALHES DA TAREFA
+   ========================================================================== */
+.detalhes-topo { display: flex; gap: 8px; margin-bottom: 10px; }     /* selos de categoria e "Concluída" */
+.detalhes h2 { font-size: 26px; margin-bottom: 14px; overflow-wrap: anywhere; }
+.riscado { text-decoration: line-through; color: var(--suave); }     /* título de tarefa concluída */
+
+/* Data e horário lado a lado, cada um com um rótulo pequeno em cima */
+.dados { display: flex; gap: 32px; flex-wrap: wrap; margin: 0 0 18px; }
+.dados dt { font-size: 13px; color: var(--suave); }
+.dados dd { margin: 0; font-weight: 600; }
+
+/* Caixa cinza com a descrição. pre-wrap preserva os "enters" que a pessoa digitou. */
+.descricao { background: #f5f6f8; padding: 14px; border-radius: 6px; margin-bottom: 14px; }
+.descricao p { margin-top: 4px; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.botoes-detalhes { justify-content: flex-start; }
+
+
+/* ==========================================================================
+   10. TELA DE ANOTAÇÕES
+   ========================================================================== */
+
+/* Duas colunas: anotações do dia (esquerda) e lista de dias com anotações (direita, 300px) */
+.layout-anotacoes { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 24px; align-items: start; }
+
+/* Barra para trocar de dia: seta, campo de data, seta e botão "Hoje" */
+.navegador-dia { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+.navegador-dia input[type="date"] { width: auto; }                 /* o campo de data não precisa esticar */
+.navegador-dia .botao { padding: 0 12px; min-height: 42px; }       /* mesma altura do campo de data */
+
+/* "Sábado, 12 de dezembro de 2026" + selo "Hoje/Amanhã" */
+.titulo-dia { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+.titulo-dia h2 { font-size: 22px; }
+
+/* Pilha de anotações do dia */
+.lista-notas { display: grid; gap: 12px; margin-bottom: 22px; }
+
+/* Cada anotação parece um post-it: fundo amarelado e uma faixa laranja na esquerda */
+.cartao-nota {
+    background: var(--nota-fundo); border: 1px solid #f0dcb2; border-left: 5px solid #e8a33d;
+    border-radius: var(--raio); padding: 16px 18px;
+}
+/* Quando a anotação está sendo editada, vira um cartão branco com faixa azul */
+.cartao-nota-editando { background: #fff; border-color: var(--borda); border-left-color: var(--azul); }
+.cartao-nota-topo { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.cartao-nota h3 { font-size: 17px; overflow-wrap: anywhere; }
+
+/* Lápis e lixeira no canto. A margem negativa "puxa" os ícones para alinhar com a borda do cartão. */
+.acoes-icone { display: flex; gap: 2px; flex: none; margin: -6px -8px 0 0; }
+
+/* Texto da anotação. pre-wrap mantém cada linha digitada (é o que faz a lista de afazeres funcionar). */
+.texto-nota { margin: 8px 0 10px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.texto-nota-vazio { color: var(--suave); font-style: italic; }
+
+/* Formulário "Nova anotação" */
+.nova-nota h3 { font-size: 18px; margin-bottom: 2px; }
+.nova-nota .form-nota .campo:first-child { margin-top: 12px; }
+.campos-linha-nota { grid-template-columns: 200px 1fr; }    /* data estreita + título largo */
+.form-nota .campo { margin-top: 12px; }
+
+/* Coluna da direita: busca + dias com anotações.
+   Fica "grudada" no topo ao rolar e ganha barra de rolagem se a lista for grande. */
+.coluna-lateral {
+    background: #fff; border: 1px solid var(--borda); border-radius: var(--raio);
+    padding: 18px; position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow-y: auto;
+}
+.coluna-lateral h2 { font-size: 17px; margin-bottom: 12px; }
+
+/* Campo de busca com a lupa desenhada por cima, dentro do campo */
+.busca { position: relative; margin-bottom: 14px; }
+.busca .icone { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--suave); }
+.busca input { padding-left: 34px; }   /* deixa espaço para a lupa não ficar em cima do texto */
+
+/* Títulos "De hoje em diante" e "Dias anteriores" */
+.lista-dias h3 { font-size: 13px; color: var(--suave); margin: 14px 0 6px; }
+.lista-dias h3:first-child { margin-top: 0; }
+.lista-dias ul { display: grid; gap: 6px; }
+
+/* Cada dia da lista é um botão com a data, a quantidade e os títulos das anotações */
+.grupo-dia {
+    width: 100%; text-align: left; font: inherit; cursor: pointer;
+    background: #fff; border: 1px solid var(--borda); border-radius: 6px; padding: 8px 10px;
+    display: flex; flex-direction: column; gap: 2px;
+}
+.grupo-dia:hover { background: #f7f9ff; }
+.grupo-dia.ativo { border-color: var(--azul); background: var(--azul-claro); }   /* o dia que está aberto */
+.grupo-dia-topo { display: flex; align-items: baseline; gap: 8px; }
+/* Bolinha amarela com a quantidade de anotações, empurrada para a direita */
+.grupo-dia-topo .contador {
+    margin-left: auto; background: var(--nota-fundo); color: var(--nota); font-size: 12px; font-weight: 700;
+    border-radius: 999px; padding: 0 8px;
+}
+.grupo-dia-titulos { font-size: 13px; color: var(--suave); overflow-wrap: anywhere; }
+
+
+/* ==========================================================================
+   11. JANELA DE CONFIRMAÇÃO ("Excluir esta tarefa?")
+   Usa o elemento <dialog> do próprio navegador.
+   ========================================================================== */
+.dialogo {
+    border: 0; border-radius: 10px; padding: 24px; width: min(420px, calc(100vw - 32px));
+    box-shadow: 0 20px 50px rgba(15, 25, 50, .35);
+}
+/* O fundo escurecido atrás da janela */
+.dialogo::backdrop { background: rgba(20, 28, 45, .5); }
+.dialogo h2 { font-size: 19px; margin-bottom: 8px; }
+.dialogo p { color: var(--suave); overflow-wrap: anywhere; }
+
+
+/* ==========================================================================
+   12. RESPONSIVO
+   Ajustes para telas menores. Lembre: o navegador aplica essas regras
+   SOMENTE quando a tela tem a largura indicada ou menos.
+   ========================================================================== */
+
+/* TABLET (até 960px): as duas colunas viram uma só.
+   O painel do dia e a lista lateral passam para baixo e deixam de "grudar". */
+@media (max-width: 960px) {
+    .layout-calendario, .layout-anotacoes { grid-template-columns: minmax(0, 1fr); }
+    .painel-dia, .coluna-lateral { position: static; max-height: none; }
+    .coluna-lateral { order: 2; }   /* garante que a lista de dias fique depois do formulário */
+}
+
+/* CELULAR (até 640px) */
+@media (max-width: 640px) {
+    /* Logo em cima, menu embaixo, tudo centralizado */
+    .cabecalho { flex-direction: column; padding: 14px 4%; text-align: center; }
+    .cabecalho nav { justify-content: center; }
+
+    /* Aproveita mais a largura da tela */
+    .conteudo { width: 94%; margin: 22px auto; }
+    .intro h1 { font-size: 24px; }
+    .cartao { padding: 18px; }
+
+    /* Campos lado a lado ficam um embaixo do outro */
+    .campos-linha, .campos-linha-nota { grid-template-columns: 1fr; gap: 0; }
+
+    /* Barra do calendário empilhada: [setas + mês] em cima, "Hoje" embaixo */
+    .calendario-topo { flex-direction: column; }
+    .calendario-navegacao h2 { min-width: 0; font-size: 18px; flex: 1; }
+
+    /* Dias menores. As tarefas viram bolinhas coloridas (não cabe texto nessa largura) */
+    .dia { min-height: 58px; padding: 3px; flex-direction: row; flex-wrap: wrap; align-content: flex-start; gap: 3px; }
+    .dia-numero { min-width: 24px; height: 24px; font-size: 13px; }
+    .dia-semana { font-size: 11px; padding: 8px 0; }
+    .chip { width: 8px; height: 8px; padding: 0; border-radius: 50%; }
+    .chip-texto { display: none; }                  /* esconde o título; fica só a bolinha */
+    .dia-mais { font-size: 10px; padding: 0; }
+    .dia-notas { font-size: 10px; padding: 0 5px; }
+    .dia-notas .icone { display: none; }            /* só o número, sem o ícone, para caber */
+
+    /* Botões dividem a largura da linha, mais fáceis de tocar */
+    .botoes > .botao { flex: 1 1 auto; }
+
+    /* Avisos ocupam a largura toda embaixo */
+    .avisos { left: 16px; right: 16px; max-width: none; }
+}
+
+
+/* ==========================================================================
+   13. ACESSIBILIDADE
+   Quem ativa "reduzir movimento" no celular/computador não vê animações fortes.
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+    .giro { animation-duration: 2s; }   /* a rodinha continua girando, só que bem devagar */
+    .aviso { animation: none; }
+}

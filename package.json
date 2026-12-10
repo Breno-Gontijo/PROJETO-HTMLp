@@ -1,0 +1,14 @@
+{
+  "name": "agendafacil-etapa-08",
+  "version": "2.0.0",
+  "private": true,
+  "description": "AgendaFácil com front-end React, API REST em Node.js, SQLite e tela de anotações por dia",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "build": "npm --prefix frontend run build"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  }
+}

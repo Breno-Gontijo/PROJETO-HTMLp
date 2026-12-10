@@ -1,0 +1,17 @@
+{
+  "name": "agendafacil-frontend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Front-end React do AgendaFácil (Etapa 08). O resultado do build vai para ../public.",
+  "scripts": {
+    "build": "node build.mjs",
+    "watch": "node build.mjs --watch"
+  },
+  "dependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0"
+  }
+}
